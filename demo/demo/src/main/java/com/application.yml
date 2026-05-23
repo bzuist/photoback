@@ -1,0 +1,24 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/photodb
+    username: postgres
+    password: postgres
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+  jackson:
+    serialization:
+      indent-output: true
+
+jwt:
+  secret: mySecretKey
+  expiration: 86400000
+
+  file:
+    upload-dir: uploads/
