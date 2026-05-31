@@ -17,22 +17,26 @@ public class PhotographerProfile {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // связь с пользователем (1 к 1)
     @OneToOne
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @Column(nullable = false)
     private String city;
 
+    @Column(columnDefinition = "TEXT")
     private String description;
 
+    @Column(nullable = false)
     private Double price;
 
-    // список услуг
     @ElementCollection
+    @CollectionTable(name = "photographer_services", joinColumns = @JoinColumn(name = "profile_id"))
+    @Column(name = "service")
     private List<String> services;
 
-    // портфолио (ссылки на изображения)
     @ElementCollection
+    @CollectionTable(name = "photographer_portfolio", joinColumns = @JoinColumn(name = "profile_id"))
+    @Column(name = "image_url")
     private List<String> portfolioImages;
 }

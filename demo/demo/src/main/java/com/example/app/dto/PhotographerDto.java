@@ -1,6 +1,8 @@
 package com.example.app.dto;
 
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.Data;
 
 import java.util.List;
@@ -9,6 +11,13 @@ import java.util.List;
 public class PhotographerDto {
 
     private Long id;
+
+    private Long userId;
+
+    // email владельца профиля (заполняется сервером)
+    private String userEmail;
+
+    private String userName;
 
     @NotBlank
     private String city;

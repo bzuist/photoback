@@ -20,6 +20,16 @@ public class PhotographerController {
         return service.create(dto);
     }
 
+    @GetMapping("/me")
+    public PhotographerDto getMe() {
+        return service.getMe();
+    }
+
+    @PutMapping("/me")
+    public PhotographerDto update(@Valid @RequestBody PhotographerDto dto) {
+        return service.update(dto);
+    }
+
     @GetMapping
     public Page<PhotographerDto> getAll(Pageable pageable) {
         return service.getAll(pageable);
@@ -33,10 +43,5 @@ public class PhotographerController {
             Pageable pageable
     ) {
         return service.search(city, price, serviceType, pageable);
-    }
-
-    @PutMapping("/me")
-    public PhotographerDto update(@Valid @RequestBody PhotographerDto dto) {
-        return service.update(dto);
     }
 }

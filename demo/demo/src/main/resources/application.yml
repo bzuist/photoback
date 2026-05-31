@@ -1,0 +1,42 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/photodb
+    username: postgres
+    password: postgres
+    hikari:
+      connection-timeout: 20000
+      maximum-pool-size: 10
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  jackson:
+    serialization:
+      indent-output: true
+    default-property-inclusion: non_null
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+jwt:
+  secret: myVeryLongAndSecureSecretKeyForJwtTokenGeneration2024MustBe64CharsForHS512!!
+  expiration: 86400000  # 24 hours
+
+file:
+  upload-dir: uploads/
+
+logging:
+  level:
+    com.example.app: DEBUG
+    org.springframework.security: WARN

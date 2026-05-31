@@ -1,0 +1,5 @@
+com\example\app\entity\Role.class
+com\example\app\repository\PhotographerRepository.class
+com\example\app\entity\User.class
+com\example\app\dto\ErrorResponse.class
+com\example\app\entity\PhotographerProfile.class

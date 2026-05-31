@@ -5,40 +5,22 @@ import org.springframework.data.jpa.domain.Specification;
 
 public class PhotographerSpecification {
 
-    public static Specification<PhotographerProfile> byFilters(
-            String city,
-            Double price,
-            String service
-    ) {
-
+    public static Specification<PhotographerProfile> byFilters(String city, Double maxPrice, String service) {
         return (root, query, cb) -> {
-
             var predicate = cb.conjunction();
 
-            if (city != null) {
-                predicate = cb.and(
-                        predicate,
-                        cb.equal(
-                                cb.lower(root.get("city")),
-                                city.toLowerCase()
-                        )
-                );
+            if (city != null && !city.isBlank()) {
+                predicate = cb.and(predicate,
+                        cb.equal(cb.lower(root.get("city")), city.toLowerCase()));
             }
-
-            if (price != null) {
-                predicate = cb.and(
-                        predicate,
-                        cb.lessThanOrEqualTo(root.get("price"), price)
-                );
+            if (maxPrice != null) {
+                predicate = cb.and(predicate,
+                        cb.lessThanOrEqualTo(root.get("price"), maxPrice));
             }
-
-            if (service != null) {
-                predicate = cb.and(
-                        predicate,
-                        cb.isMember(service, root.get("services"))
-                );
+            if (service != null && !service.isBlank()) {
+                predicate = cb.and(predicate,
+                        cb.isMember(service, root.get("services")));
             }
-
             return predicate;
         };
     }

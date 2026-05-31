@@ -10,7 +10,9 @@ import java.time.LocalDateTime;
 public class MessageDto {
     private Long id;
     private Long senderId;
+    private String senderName;
     private Long receiverId;
     private String content;
+    private String imageUrl;
     private LocalDateTime createdAt;
 }

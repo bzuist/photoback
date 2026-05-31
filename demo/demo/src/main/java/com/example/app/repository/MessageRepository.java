@@ -3,17 +3,20 @@ package com.example.app.repository;
 import com.example.app.entity.Message;
 import com.example.app.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
 public interface MessageRepository extends JpaRepository<Message, Long> {
 
-    // диалог между двумя пользователями
-    List<Message> findBySenderAndReceiverOrSenderAndReceiverOrderByCreatedAtAsc(
-            User sender1, User receiver1,
-            User sender2, User receiver2
-    );
+    @Query("""
+        SELECT m FROM Message m
+        WHERE (m.sender = :a AND m.receiver = :b)
+           OR (m.sender = :b AND m.receiver = :a)
+        ORDER BY m.createdAt ASC
+    """)
+    List<Message> findDialog(@Param("a") User a, @Param("b") User b);
 
-    // все сообщения пользователя
     List<Message> findBySenderOrReceiverOrderByCreatedAtDesc(User sender, User receiver);
 }

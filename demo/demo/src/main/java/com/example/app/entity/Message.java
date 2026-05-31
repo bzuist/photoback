@@ -17,17 +17,17 @@ public class Message {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // кто отправил
-    @ManyToOne
+    @ManyToOne(optional = false)
     private User sender;
 
-    // кому отправил
-    @ManyToOne
+    @ManyToOne(optional = false)
     private User receiver;
 
+    @Column(columnDefinition = "TEXT")
     private String content;
 
-    private LocalDateTime createdAt;
+    private String imageUrl;
 
-    private String imageUrl; // nullable
+    @Column(nullable = false)
+    private LocalDateTime createdAt;
 }

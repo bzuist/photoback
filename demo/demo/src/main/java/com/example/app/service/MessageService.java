@@ -1,8 +1,11 @@
 package com.example.app.service;
 
-import com.example.app.dto.*;
-import com.example.app.entity.*;
-import com.example.app.repository.*;
+import com.example.app.dto.MessageDto;
+import com.example.app.dto.SendMessageRequest;
+import com.example.app.entity.Message;
+import com.example.app.entity.User;
+import com.example.app.repository.MessageRepository;
+import com.example.app.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -17,13 +20,10 @@ public class MessageService {
     private final MessageRepository messageRepository;
     private final UserRepository userRepository;
 
-    // отправка сообщения
     public void send(SendMessageRequest request) {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-
-        User sender = userRepository.findByEmail(email).orElseThrow();
-        User receiver = userRepository.findById(request.getReceiverId()).orElseThrow();
-
+        User sender = getCurrentUser();
+        User receiver = userRepository.findById(request.getReceiverId())
+                .orElseThrow(() -> new RuntimeException("Receiver not found"));
         Message message = Message.builder()
                 .sender(sender)
                 .receiver(receiver)
@@ -31,46 +31,39 @@ public class MessageService {
                 .imageUrl(request.getImageUrl())
                 .createdAt(LocalDateTime.now())
                 .build();
-
         messageRepository.save(message);
     }
 
-    // получить диалог
     public List<MessageDto> getDialog(Long userId) {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        User currentUser = userRepository.findByEmail(email).orElseThrow();
-
-        User otherUser = userRepository.findById(userId).orElseThrow();
-
+        User currentUser = getCurrentUser();
+        User other = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
         return messageRepository
-                .findBySenderAndReceiverOrSenderAndReceiverOrderByCreatedAtAsc(
-                        currentUser, otherUser,
-                        otherUser, currentUser
-                )
-                .stream()
-                .map(this::toDto)
-                .toList();
+                .findDialog(currentUser, other)
+                .stream().map(this::toDto).toList();
     }
 
-    // список всех диалогов (упрощенно)
     public List<MessageDto> getMyMessages() {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user = userRepository.findByEmail(email).orElseThrow();
-
+        User user = getCurrentUser();
         return messageRepository
                 .findBySenderOrReceiverOrderByCreatedAtDesc(user, user)
-                .stream()
-                .map(this::toDto)
-                .toList();
+                .stream().map(this::toDto).toList();
     }
 
     private MessageDto toDto(Message m) {
         return MessageDto.builder()
                 .id(m.getId())
                 .senderId(m.getSender().getId())
+                .senderName(m.getSender().getName())
                 .receiverId(m.getReceiver().getId())
                 .content(m.getContent())
+                .imageUrl(m.getImageUrl())
                 .createdAt(m.getCreatedAt())
                 .build();
+    }
+
+    private User getCurrentUser() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userRepository.findByEmail(email).orElseThrow();
     }
 }
